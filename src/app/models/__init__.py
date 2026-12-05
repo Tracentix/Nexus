@@ -2,3 +2,4 @@ from .user import User, Profile, PasswordResetToken
 from .catalog import FoodItem
 from .tracking import WorkoutEntry, MealEntry
 from .goals import FitnessGoal, BodyMeasurement
+from .routines import WorkoutRoutine, RoutineStep
