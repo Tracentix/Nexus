@@ -1,6 +1,6 @@
 from app import create_app
 from app.extensions import db
-from app.models import FoodItem, Profile, User
+from app.models import FoodItem, Profile, User, WorkoutRoutine
 
 FOODS = [
 
@@ -37,6 +37,14 @@ FOODS = [
 DEMO_EMAIL = "demo@nexus.local"
 DEMO_PASSWORD = "demo1234"
 
+DEMO_ROUTINE_STEPS = [
+    "Warm-up walk - 5 minutes",
+    "Bodyweight squats - 3 sets of 12",
+    "Push-ups - 3 sets of 10",
+    "Plank - 3 x 30 seconds",
+    "Stretching - 5 minutes",
+]
+
 def seed():
     app = create_app()
     with app.app_context():
@@ -57,6 +65,15 @@ def seed():
             demo.profile = Profile(display_name="Demo Member",
                                    daily_calorie_target=2200)
             db.session.add(demo)
+            db.session.flush()
+
+            routine = WorkoutRoutine(owner_id=demo.id,
+                                     title="Beginner full body",
+                                     description="A short routine for "
+                                     "home, no equipment needed.",
+                                     published=True, moderation="visible")
+            routine.set_steps(DEMO_ROUTINE_STEPS)
+            db.session.add(routine)
 
         db.session.commit()
         print("Seeded %d new food items. Demo account: %s / %s"
