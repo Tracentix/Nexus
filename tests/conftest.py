@@ -35,7 +35,13 @@ def app():
                                 calories_per_unit=160, is_active=False))
         db.session.commit()
     yield app
-    os.unlink(path)
+    with app.app_context():
+        db.session.remove()
+        db.engine.dispose()
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
 
 @pytest.fixture()
 def client(app):
