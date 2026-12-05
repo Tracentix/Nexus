@@ -119,3 +119,54 @@ CREATE TABLE workout_routines (
 	PRIMARY KEY (id),
 	FOREIGN KEY(owner_id) REFERENCES users (id)
 );
+
+CREATE TABLE saved_routines (
+	id INTEGER NOT NULL,
+	user_id INTEGER NOT NULL,
+	routine_id INTEGER NOT NULL,
+	saved_at DATETIME NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE (user_id, routine_id),
+	FOREIGN KEY(user_id) REFERENCES users (id),
+	FOREIGN KEY(routine_id) REFERENCES workout_routines (id)
+);
+
+CREATE TABLE routine_reports (
+	id INTEGER NOT NULL,
+	routine_id INTEGER NOT NULL,
+	reporter_id INTEGER NOT NULL,
+	reason VARCHAR(40) NOT NULL,
+	comment TEXT NOT NULL,
+	status VARCHAR(20) NOT NULL,
+	created_at DATETIME NOT NULL,
+	reviewed_at DATETIME,
+	reviewed_by INTEGER,
+	PRIMARY KEY (id),
+	FOREIGN KEY(routine_id) REFERENCES workout_routines (id),
+	FOREIGN KEY(reporter_id) REFERENCES users (id),
+	FOREIGN KEY(reviewed_by) REFERENCES users (id)
+);
+
+CREATE TABLE admin_actions (
+	id INTEGER NOT NULL,
+	admin_id INTEGER NOT NULL,
+	action VARCHAR(60) NOT NULL,
+	target_type VARCHAR(40) NOT NULL,
+	target_id INTEGER,
+	detail TEXT,
+	created_at DATETIME NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY(admin_id) REFERENCES users (id)
+);
+
+CREATE INDEX ix_saved_routines_user_id ON saved_routines (user_id);
+
+CREATE INDEX ix_saved_routines_routine_id ON saved_routines (routine_id);
+
+CREATE INDEX ix_routine_reports_status ON routine_reports (status);
+
+CREATE INDEX ix_routine_reports_routine_id ON routine_reports (routine_id);
+
+CREATE INDEX ix_routine_reports_reporter_id ON routine_reports (reporter_id);
+
+CREATE INDEX ix_admin_actions_admin_id ON admin_actions (admin_id);
