@@ -56,7 +56,7 @@ The SRS also lists seven non-functional requirements. The main ones:
 
 The course requires the Model-View-Controller (MVC) pattern. The prototype uses Python with Flask, Jinja templates, SQLAlchemy and SQLite, organised into `models/`, `controllers/` and `views/` under `src/app/`.
 
-The domain model covers User, Profile, WorkoutEntry, MealEntry, FoodItem, FitnessGoal, BodyMeasurement, WorkoutRoutine, SavedRoutine and RoutineReport. Phase 4 implements the first eight (WorkoutRoutine with its ordered RoutineStep rows); saved routines and reports come in Phase 5.
+The domain model covers User, Profile, WorkoutEntry, MealEntry, FoodItem, FitnessGoal, BodyMeasurement, WorkoutRoutine, SavedRoutine and RoutineReport, with RoutineStep rows for ordered routine steps and an AdminAction audit trail.
 
 ## Out of Scope
 
@@ -77,39 +77,52 @@ deployment/  Deployment configuration and setup notes
 
 ## Status
 
-Phase 4 (core functionality) is done: 18 of the 24 functional requirements run in the prototype, with 21 automated tests. Phase 5 will add browsing, saving and reporting shared routines, administration and moderation (FR-19 to FR-24), Docker packaging and the CI workflow.
+All 24 SRS functional requirements now run in the prototype, covered by 42 automated tests. Phase 5 will add Docker packaging, the GitHub Actions workflow and the NFR verification report.
 
 Still open: the team number has not been assigned yet.
 
 ## Phase 4: core functionality implementation
 
-The Phase 4 prototype implements 18 of the 24 SRS functional requirements
-(the phase minimum is 10): accounts (FR-01 to FR-04), workouts (FR-05 to FR-07),
+The Phase 4 prototype implements all 24 SRS functional requirements (the
+phase minimum is 10): accounts (FR-01 to FR-04), workouts (FR-05 to FR-07),
 food search and meals (FR-08 to FR-10), calorie target and goals (FR-11, FR-12),
-daily summary, progress charts and body measurements (FR-13 to FR-15), and
-creating, editing, deleting, publishing and unpublishing workout routines
-(FR-16 to FR-18). Browsing, saving and reporting shared routines and
-administration (FR-19 to FR-24) are scheduled for Phase 5.
+daily summary, progress charts and body measurements (FR-13 to FR-15),
+routine creation and publishing (FR-16 to FR-18), browsing, saving and
+reporting shared routines (FR-19 to FR-21), and administration with the food
+catalogue, member accounts and report moderation (FR-22 to FR-24).
 
 - Report with requirement traceability: [docs/Nexus_Phase4_202401133.pdf](docs/Nexus_Phase4_202401133.pdf)
 - Source code (Flask, MVC): `src/`
 - Database schema and seed data: `src/schema.sql`, `src/seed.py`
 - Automated tests: `tests/`
 
+### Shared routines and administration
+
+- `/discover` lists published routines from other members, with title search
+  and an activity-type filter; `/saved` holds the member's saved list
+- Reporting a shared routine records the reason, comment, reporter and status
+  without exposing the reporter to other members
+- `/admin` gives administrators the food catalogue, account enable/disable,
+  report review and routine hide/restore, with an audit trail of every action
+
 ### Run it
 
 ```bash
 pip install -r src/requirements.txt
 cd src
-python seed.py    # creates nexus.db with starter food data + demo account
+python seed.py    # creates nexus.db with starter food data + demo accounts
 python run.py     # http://127.0.0.1:5000
 ```
 
-Demo member account: `demo@nexus.local` / `demo1234`.
+Seeded accounts:
+
+- Member: `demo@nexus.local` / `demo1234`
+- Member: `coach@nexus.local` / `coach1234`
+- Administrator: `admin@nexus.local` / `admin1234`
 
 ### Tests
 
 ```bash
 pip install pytest
-python -m pytest tests/    # 21 tests
+python -m pytest tests/    # 42 tests
 ```
