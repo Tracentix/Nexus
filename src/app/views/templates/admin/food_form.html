@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} food entry - Nexus{% endblock %}
+{% block content %}
+<h1>{{ action }} food entry</h1>
+
+<div class="card">
+  <form method="post"
+        action="{{ url_for('admin.food_edit', item_id=item.id) if item else url_for('admin.food_new') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" value="{{ name }}" maxlength="160" required>
+    <label for="serving_unit">Serving unit</label>
+    <input id="serving_unit" name="serving_unit" value="{{ unit }}" maxlength="40" required>
+    <label for="calories_per_unit">Calories per unit</label>
+    <input id="calories_per_unit" name="calories_per_unit" value="{{ calories_raw }}" inputmode="decimal" required>
+    <p><button type="submit">{{ action }}</button></p>
+  </form>
+</div>
+
+<p><a href="{{ url_for('admin.catalogue') }}">Back to the catalogue</a></p>
+{% endblock %}

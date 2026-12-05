@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Routine reports - Nexus{% endblock %}
+{% block content %}
+<h1>Routine reports</h1>
+<p class="page-sub">Hiding a routine removes it from shared discovery but keeps
+the creator's record and steps intact.</p>
+
+<p class="inline-fields">
+  <a href="{{ url_for('admin.reports', status='open') }}">Open</a>
+  <a href="{{ url_for('admin.reports', status='resolved') }}">Resolved</a>
+  <a href="{{ url_for('admin.reports', status='dismissed') }}">Dismissed</a>
+  <a href="{{ url_for('admin.reports', status='all') }}">All</a>
+</p>
+
+{% if rows %}
+<table>
+  <thead><tr><th>Routine</th><th>Reason</th><th>Comment</th><th>Reporter</th><th>Filed</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>
+        {{ row.routine.title }}
+        {% if row.routine.moderation == "hidden" %}
+          <span class="badge warn">hidden</span>
+        {% endif %}
+      </td>
+      <td>{{ row.reason }}</td>
+      <td>{{ row.comment or "-" }}</td>
+      <td>{{ row.reporter.email }}</td>
+      <td>{{ row.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>
+        {% if row.status == "open" %}
+          <span class="badge muted">open</span>
+        {% elif row.status == "resolved" %}
+          <span class="badge ok">resolved</span>
+        {% else %}
+          <span class="badge muted">dismissed</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if row.status == "open" %}
+        <form class="inline" method="post"
+              action="{{ url_for('admin.report_hide', report_id=row.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="linkbtn">Hide routine</button>
+        </form>
+        <form class="inline" method="post"
+              action="{{ url_for('admin.report_dismiss', report_id=row.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="linkbtn">Dismiss</button>
+        </form>
+        {% elif row.routine.moderation == "hidden" %}
+        <form class="inline" method="post"
+              action="{{ url_for('admin.routine_restore', routine_id=row.routine.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="linkbtn">Restore routine</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="empty">No reports with this status.</p>
+{% endif %}
+{% endblock %}

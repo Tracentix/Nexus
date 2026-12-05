@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ routine.title }} - Nexus{% endblock %}
+{% block content %}
+<h1>{{ routine.title }}</h1>
+<p class="page-sub">
+  Shared by {{ routine.owner.profile.display_name if routine.owner.profile else routine.owner.email }}
+  {% if routine.moderation == "restored" %}<span class="badge muted">restored by admin</span>{% endif %}
+</p>
+{% if routine.description %}
+  <p>{{ routine.description }}</p>
+{% endif %}
+
+<div class="card">
+  <h2>Steps</h2>
+  <ol>
+    {% for s in routine.steps %}
+      <li><strong>{{ s.activity }}</strong>{% if s.instruction %}: {{ s.instruction }}{% endif %}</li>
+    {% endfor %}
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Saved list</h2>
+  {% if is_owner %}
+    <p class="muted">This is your own routine.</p>
+    <a class="button" href="{{ url_for('routines.routine_detail', routine_id=routine.id) }}">Manage routine</a>
+  {% elif saved %}
+    <p><span class="badge ok">saved</span> This routine is in your saved list.</p>
+    <form class="inline" method="post"
+          action="{{ url_for('sharing.unsave', routine_id=routine.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">Remove from saved</button>
+    </form>
+  {% else %}
+    <form class="inline" method="post"
+          action="{{ url_for('sharing.save', routine_id=routine.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">Save routine</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if not is_owner %}
+<p>
+  <a href="{{ url_for('sharing.report', routine_id=routine.id) }}">Report this routine</a>
+  <a href="{{ url_for('sharing.browse') }}">Back to discovery</a>
+</p>
+{% else %}
+<p><a href="{{ url_for('sharing.browse') }}">Back to discovery</a></p>
+{% endif %}
+{% endblock %}

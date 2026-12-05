@@ -25,6 +25,18 @@ def require_login(view):
         return view(*args, **kwargs)
     return wrapper
 
+def require_admin(view):
+
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        user = current_user()
+        if user is None:
+            return _login_redirect()
+        if not user.is_admin:
+            abort(403)
+        return view(*args, **kwargs)
+    return wrapper
+
 def _login_redirect():
     from flask import redirect, url_for
     return redirect(url_for("auth.login", next=request.path))
