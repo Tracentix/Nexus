@@ -3,27 +3,28 @@ from datetime import datetime
 from ..extensions import db
 
 MODERATION_STATES = ["visible", "hidden", "restored"]
-
 MAX_TITLE = 140
 MAX_DESCRIPTION = 2000
 MAX_ACTIVITY = 120
 MAX_STEPS = 30
 
+
 class WorkoutRoutine(db.Model):
     __tablename__ = "workout_routines"
-    __table_args__ = (
-        db.Index("ix_workout_routines_discovery",
-                 "published", "moderation", "deleted_at"),
-    )
+    __table_args__ = (db.Index("ix_workout_routines_discovery",
+                               "published", "moderation", "deleted_at"),)
 
     id = db.Column(db.Integer, primary_key=True)
-    owner_id = db.Column(db.Integer, db.ForeignKey("users.id"),
-                         nullable=False, index=True)
+    owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False,
+                         index=True)
     title = db.Column(db.String(MAX_TITLE), nullable=False)
     description = db.Column(db.Text, nullable=False, default="")
     published = db.Column(db.Boolean, nullable=False, default=False)
     moderation = db.Column(db.String(20), nullable=False, default="visible")
     deleted_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow,
+                            onupdate=datetime.utcnow)
 
     owner = db.relationship("User")
     steps = db.relationship("RoutineStep", backref="routine",
@@ -33,7 +34,7 @@ class WorkoutRoutine(db.Model):
     @classmethod
     def shared_query(cls):
         return cls.query.filter(cls.published.is_(True),
-                                cls.moderation != "hidden",
+                                cls.moderation.in_(("visible", "restored")),
                                 cls.deleted_at.is_(None))
 
     @property
@@ -42,8 +43,14 @@ class WorkoutRoutine(db.Model):
 
     @property
     def is_shared(self):
-        return (self.published and not self.is_hidden
-                and self.deleted_at is None)
+        return self.is_publicly_visible()
+
+    def is_owned_by(self, user_id):
+        return self.owner_id == user_id
+
+    def is_publicly_visible(self):
+        return (self.deleted_at is None and self.published is True and
+                self.moderation in ("visible", "restored"))
 
     def set_steps(self, step_lines):
         old = list(self.steps)
@@ -57,45 +64,67 @@ class WorkoutRoutine(db.Model):
             new.append(step)
         self.steps = new
 
-    def validate(self):
+    @classmethod
+    def validate_payload(cls, title, description, steps_data):
         errors = []
-        title = (self.title or "").strip()
-        if not title:
+        normalized_title = (title or "").strip()
+        if not normalized_title:
             errors.append("Give the routine a title.")
-        elif len(title) > MAX_TITLE:
+        elif len(normalized_title) > MAX_TITLE:
             errors.append("Title must be %d characters or fewer." % MAX_TITLE)
-        if len(self.description or "") > MAX_DESCRIPTION:
-            errors.append("Description must be %d characters or fewer."
-                          % MAX_DESCRIPTION)
-        if not self.steps:
+        if not (description or "").strip():
+            errors.append("Enter a description.")
+        elif len(description) > MAX_DESCRIPTION:
+            errors.append("Description must be %d characters or fewer." %
+                          MAX_DESCRIPTION)
+        steps = list(steps_data or [])
+        if not steps:
             errors.append("Add at least one step.")
-        elif len(self.steps) > MAX_STEPS:
+        elif len(steps) > MAX_STEPS:
             errors.append("A routine can have at most %d steps." % MAX_STEPS)
-        for step in self.steps:
-            if not step.activity:
-                errors.append("Step %d needs an activity." % step.position)
-            elif len(step.activity) > MAX_ACTIVITY:
+        for position, step in enumerate(steps, start=1):
+            activity = (step.get("activity", "") if isinstance(step, dict)
+                        else getattr(step, "activity", ""))
+            activity = (activity or "").strip()
+            if not activity:
+                errors.append("Step %d needs an activity." % position)
+            elif len(activity) > MAX_ACTIVITY:
                 errors.append("Step %d activity must be %d characters or "
-                              "fewer." % (step.position, MAX_ACTIVITY))
+                              "fewer." % (position, MAX_ACTIVITY))
         return errors
 
+    def validate(self):
+        errors = self.validate_payload(
+            self.title, self.description,
+            [{"activity": step.activity} for step in self.steps])
+        return errors
+
+    def publish(self):
+        if self.deleted_at is not None or self.moderation == "hidden":
+            raise ValueError("A deleted or hidden routine cannot be published.")
+        self.published = True
+
+    def unpublish(self):
+        self.published = False
+
     def set_published(self, published):
-        if published and self.is_hidden:
-            raise ValueError("hidden by moderation")
-        self.published = published
+        if published:
+            self.publish()
+        else:
+            self.unpublish()
 
     def soft_delete(self):
         self.deleted_at = datetime.utcnow()
+        self.unpublish()
+
 
 class RoutineStep(db.Model):
     __tablename__ = "routine_steps"
-    __table_args__ = (
-        db.UniqueConstraint("routine_id", "position"),
-    )
+    __table_args__ = (db.UniqueConstraint("routine_id", "position"),)
 
     id = db.Column(db.Integer, primary_key=True)
-    routine_id = db.Column(db.Integer, db.ForeignKey("workout_routines.id"),
-                           nullable=False)
+    routine_id = db.Column(db.Integer,
+                           db.ForeignKey("workout_routines.id"), nullable=False)
     position = db.Column(db.Integer, nullable=False)
     activity = db.Column(db.String(MAX_ACTIVITY), nullable=False)
     instruction = db.Column(db.Text, nullable=True)
