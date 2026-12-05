@@ -1,7 +1,3 @@
-"""Account models: User, Profile and PasswordResetToken.
-
-Table and column names follow the Phase 3 design document (section 4.4).
-"""
 import secrets
 from datetime import datetime, timedelta
 
@@ -9,7 +5,6 @@ from flask import current_app
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..extensions import db
-
 
 class User(db.Model):
     __tablename__ = "users"
@@ -34,7 +29,6 @@ class User(db.Model):
     def is_admin(self):
         return self.role == "admin"
 
-
 class Profile(db.Model):
     __tablename__ = "profiles"
 
@@ -43,9 +37,7 @@ class Profile(db.Model):
     preferences = db.Column(db.Text, nullable=True)
     daily_calorie_target = db.Column(db.Numeric(8, 2), nullable=True)
 
-
 class PasswordResetToken(db.Model):
-    """Single-use, expiring reset token. Only the hash is stored."""
 
     __tablename__ = "reset_tokens"
 
@@ -57,7 +49,7 @@ class PasswordResetToken(db.Model):
 
     @classmethod
     def create_for(cls, user):
-        """Return (token_record, raw_token). The raw token is shown once."""
+
         raw_token = secrets.token_urlsafe(32)
         minutes = current_app.config["RESET_TOKEN_MINUTES"]
         record = cls(
@@ -65,7 +57,7 @@ class PasswordResetToken(db.Model):
             token_hash=generate_password_hash(raw_token),
             expires_at=datetime.utcnow() + timedelta(minutes=minutes),
         )
-        # Any earlier unused tokens for this account stop being valid.
+
         for old in cls.query.filter_by(user_id=user.id, used_at=None).all():
             old.used_at = datetime.utcnow()
         db.session.add(record)

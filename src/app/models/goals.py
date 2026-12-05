@@ -1,4 +1,3 @@
-"""Goal and measurement models (FR-12, FR-15)."""
 from datetime import date
 
 from ..extensions import db
@@ -16,7 +15,6 @@ MEASUREMENT_KINDS = {
     "hips": "cm",
     "body_fat": "%",
 }
-
 
 class FitnessGoal(db.Model):
     __tablename__ = "fitness_goals"
@@ -46,7 +44,6 @@ class FitnessGoal(db.Model):
         if status not in GOAL_STATUSES:
             raise ValueError("unknown goal status")
         self.status = status
-
 
 class BodyMeasurement(db.Model):
     __tablename__ = "body_measurements"

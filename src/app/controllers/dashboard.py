@@ -1,4 +1,3 @@
-"""DashboardController: daily summary (FR-13) and progress charts (FR-14)."""
 from datetime import date, datetime, timedelta
 
 from flask import Blueprint, render_template, request
@@ -10,18 +9,16 @@ from .common import current_user, get_csrf_token, require_login
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
-
 def _parse_date(raw):
     try:
         return datetime.strptime(raw, "%Y-%m-%d").date()
     except (TypeError, ValueError):
         return None
 
-
 @dashboard_bp.route("/dashboard")
 @require_login
 def summary():
-    """Date-specific dashboard; totals come from stored entries (FR-13)."""
+
     user = current_user()
     day = _parse_date(request.args.get("date")) or date.today()
     start, end = day_bounds(day)
@@ -61,11 +58,10 @@ def summary():
         remaining=remaining, active_goals=active_goals,
         latest_weight=latest_weight, csrf_token=get_csrf_token())
 
-
 @dashboard_bp.route("/charts")
 @require_login
 def charts():
-    """Progress charts over a selectable period, from stored records (FR-14)."""
+
     user = current_user()
     days = request.args.get("days", default=7, type=int)
     if days not in (7, 14, 30):
@@ -106,12 +102,10 @@ def charts():
         minutes_chart=bar_chart(min_rows, unit=" min"),
         days_with_data=days_with_data)
 
-
 @dashboard_bp.app_errorhandler(403)
 def forbidden(e):
     return render_template("error.html", code=403,
                            message="You do not have access to this record."), 403
-
 
 @dashboard_bp.app_errorhandler(404)
 def not_found(e):

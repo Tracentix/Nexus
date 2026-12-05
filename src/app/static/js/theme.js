@@ -1,4 +1,3 @@
-// Dark/light theme toggle, persisted per browser.
 (function () {
   function apply(theme) {
     document.documentElement.classList.toggle("dark", theme === "dark");
