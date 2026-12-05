@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Saved routines - Nexus{% endblock %}
+{% block content %}
+<h1>My saved routines</h1>
+<p class="page-sub">Saving a routine keeps a reference to the original. The
+creator still owns the content.</p>
+
+{% if rows %}
+<table>
+  <thead><tr><th>Title</th><th>Creator</th><th>Saved</th><th></th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>
+        {% if row.routine.is_shared %}
+          <a href="{{ url_for('sharing.detail', routine_id=row.routine.id) }}">{{ row.routine.title }}</a>
+        {% else %}
+          {{ row.routine.title }}
+          <span class="badge muted">no longer shared</span>
+        {% endif %}
+      </td>
+      <td>{{ row.routine.owner.profile.display_name if row.routine.owner.profile else row.routine.owner.email }}</td>
+      <td>{{ row.saved_at.strftime("%Y-%m-%d") }}</td>
+      <td>
+        <form class="inline" method="post"
+              action="{{ url_for('sharing.remove_saved', saved_id=row.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="linkbtn">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="empty">You have not saved any routines yet. Find some in the
+  <a href="{{ url_for('sharing.browse') }}">shared catalogue</a>.</p>
+{% endif %}
+{% endblock %}

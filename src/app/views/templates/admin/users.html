@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Member accounts - Nexus{% endblock %}
+{% block content %}
+<h1>Member accounts</h1>
+<p class="page-sub">Disabling an account blocks sign in immediately. Passwords
+are never shown here.</p>
+
+<form method="get" action="{{ url_for('admin.users') }}" class="inline-fields">
+  <div class="field">
+    <label for="q">Email contains</label>
+    <input id="q" name="q" value="{{ term }}">
+  </div>
+  <button type="submit">Search</button>
+</form>
+
+{% if accounts %}
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+  <tbody>
+    {% for account in accounts %}
+    <tr>
+      <td>{{ account.profile.display_name if account.profile else "-" }}</td>
+      <td>{{ account.email }}</td>
+      <td>{{ account.role }}</td>
+      <td>
+        {% if account.status == "active" %}
+          <span class="badge ok">active</span>
+        {% else %}
+          <span class="badge warn">disabled</span>
+        {% endif %}
+      </td>
+      <td>{{ account.created_at.strftime("%Y-%m-%d") }}</td>
+      <td>
+        {% if account.id != nav_user.id %}
+        <form class="inline" method="post"
+              action="{{ url_for('admin.user_status', user_id=account.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          {% if account.status == "active" %}
+            <input type="hidden" name="action" value="disable">
+            <button type="submit" class="linkbtn">Disable</button>
+          {% else %}
+            <input type="hidden" name="action" value="enable">
+            <button type="submit" class="linkbtn">Enable</button>
+          {% endif %}
+        </form>
+        {% else %}
+          <span class="muted">current account</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="empty">No accounts match this search.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Food catalogue - Nexus{% endblock %}
+{% block content %}
+<h1>Food catalogue</h1>
+<p class="page-sub">Deactivated entries stay readable in past meals but cannot
+be chosen for new logs.</p>
+
+<p><a class="button" href="{{ url_for('admin.food_new') }}">Add a food entry</a></p>
+
+<form method="get" action="{{ url_for('admin.catalogue') }}" class="inline-fields">
+  <div class="field">
+    <label for="q">Name contains</label>
+    <input id="q" name="q" value="{{ term }}">
+  </div>
+  <button type="submit">Search</button>
+</form>
+
+{% if items %}
+<table>
+  <thead><tr><th>Name</th><th>Serving unit</th><th>Calories</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.name }}</td>
+      <td>{{ item.serving_unit }}</td>
+      <td>{{ item.calories_per_unit }}</td>
+      <td>
+        {% if item.is_active %}
+          <span class="badge ok">active</span>
+        {% else %}
+          <span class="badge muted">inactive</span>
+        {% endif %}
+      </td>
+      <td>
+        <a href="{{ url_for('admin.food_edit', item_id=item.id) }}">Edit</a>
+        <form class="inline" method="post"
+              action="{{ url_for('admin.food_toggle', item_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="linkbtn">{{ "Deactivate" if item.is_active else "Activate" }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="empty">No food entries match this search.</p>
+{% endif %}
+{% endblock %}

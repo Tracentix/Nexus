@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Discover routines - Nexus{% endblock %}
+{% block content %}
+<h1>Shared routine catalogue</h1>
+<p class="page-sub">Routines published by other members. Private, deleted and
+hidden routines never appear here.</p>
+
+<form method="get" action="{{ url_for('sharing.browse') }}" class="inline-fields">
+  <div class="field">
+    <label for="q">Title contains</label>
+    <input id="q" name="q" value="{{ term }}" placeholder="Search titles">
+  </div>
+  <div class="field">
+    <label for="activity">Activity type</label>
+    <select id="activity" name="activity">
+      <option value="">Any activity</option>
+      {% for name in activities %}
+        <option value="{{ name }}" {% if name == activity %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit">Search</button>
+</form>
+
+{% if routines %}
+<table>
+  <thead><tr><th>Title</th><th>Creator</th><th>Steps</th><th></th></tr></thead>
+  <tbody>
+    {% for r in routines %}
+    <tr>
+      <td><a href="{{ url_for('sharing.detail', routine_id=r.id) }}">{{ r.title }}</a></td>
+      <td>{{ r.owner.profile.display_name if r.owner.profile else r.owner.email }}</td>
+      <td>{{ r.steps|length }}</td>
+      <td>
+        {% if r.id in saved_ids %}
+          <span class="badge ok">saved</span>
+        {% else %}
+          <form class="inline" method="post"
+                action="{{ url_for('sharing.save', routine_id=r.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="linkbtn">Save</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="empty">No shared routines match this search yet.</p>
+{% endif %}
+
+<p><a href="{{ url_for('sharing.saved') }}">View my saved routines</a></p>
+{% endblock %}

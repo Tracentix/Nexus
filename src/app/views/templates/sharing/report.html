@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Report {{ routine.title }} - Nexus{% endblock %}
+{% block content %}
+<h1>Report a shared routine</h1>
+<p class="page-sub">Reports go to the administrators for review. Other members
+never see who filed a report.</p>
+
+<div class="card">
+  <h2>{{ routine.title }}</h2>
+  <form method="post" action="{{ url_for('sharing.report', routine_id=routine.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="reason">Reason</label>
+    <select id="reason" name="reason" required>
+      <option value="">Choose a reason</option>
+      {% for reason in reasons %}
+        <option value="{{ reason }}" {% if request.form.get('reason') == reason %}selected{% endif %}>{{ reason|capitalize }}</option>
+      {% endfor %}
+    </select>
+    <label for="comment">Comment (optional)</label>
+    <textarea id="comment" name="comment" maxlength="500" rows="4">{{ comment }}</textarea>
+    <p><button type="submit">Submit report</button></p>
+  </form>
+</div>
+
+<p><a href="{{ url_for('sharing.detail', routine_id=routine.id) }}">Back to the routine</a></p>
+{% endblock %}

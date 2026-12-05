@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Administration - Nexus{% endblock %}
+{% block content %}
+<h1>Administration</h1>
+<p class="page-sub">Catalogue, account and moderation tools for administrators.</p>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Members</div>
+    <div class="stat-value">{{ stats.members }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Disabled accounts</div>
+    <div class="stat-value">{{ stats.disabled }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Active foods</div>
+    <div class="stat-value">{{ stats.foods }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Open reports</div>
+    <div class="stat-value">{{ stats.open_reports }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Hidden routines</div>
+    <div class="stat-value">{{ stats.hidden_routines }}</div>
+  </div>
+</div>
+
+<p>
+  <a class="button" href="{{ url_for('admin.catalogue') }}">Food catalogue</a>
+  <a class="button" href="{{ url_for('admin.users') }}">Member accounts</a>
+  <a class="button" href="{{ url_for('admin.reports') }}">Routine reports</a>
+</p>
+
+<div class="card">
+  <h2>Recent administrator actions</h2>
+  {% if actions %}
+  <table>
+    <thead><tr><th>When</th><th>Administrator</th><th>Action</th><th>Target</th></tr></thead>
+    <tbody>
+      {% for entry in actions %}
+      <tr>
+        <td>{{ entry.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ entry.admin.email }}</td>
+        <td>{{ entry.action.replace("_", " ") }}</td>
+        <td>{{ entry.detail or entry.target_type }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No administrator actions recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
