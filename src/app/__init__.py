@@ -16,12 +16,14 @@ def create_app(config_object=Config):
     from .controllers.tracking import tracking_bp
     from .controllers.goals import goals_bp
     from .controllers.dashboard import dashboard_bp
+    from .controllers.routines import routines_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(tracking_bp)
     app.register_blueprint(goals_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(routines_bp)
 
     @app.route("/")
     def index():

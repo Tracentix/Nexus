@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} routine - Nexus{% endblock %}
+{% block content %}
+<h1>{{ action }} routine</h1>
+<form method="post" class="card form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <label for="title">Title</label>
+  <input id="title" name="title" type="text" maxlength="140" required
+         value="{{ routine.title or '' }}">
+
+  <label for="description">Description (optional)</label>
+  <textarea id="description" name="description" rows="3"
+            maxlength="2000">{{ routine.description or '' }}</textarea>
+
+  <label for="steps">Steps, one per line</label>
+  <textarea id="steps" name="steps" rows="6" required
+            aria-describedby="steps-hint">{{ steps_text }}</textarea>
+  <p id="steps-hint" class="muted">Write the activity, optionally followed by
+  " - " and an instruction. Example: Squats - 3 sets of 12</p>
+
+  <button type="submit">{{ action }}</button>
+</form>
+{% endblock %}

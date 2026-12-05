@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My routines - Nexus{% endblock %}
+{% block content %}
+<h1>My workout routines</h1>
+<p class="page-sub">New routines are private. Other members can only see a
+routine after you publish it.</p>
+<p><a class="button" href="{{ url_for('routines.routine_new') }}">Create a routine</a></p>
+
+{% if routines %}
+<table>
+  <thead><tr><th>Title</th><th>Steps</th><th>Visibility</th><th></th></tr></thead>
+  <tbody>
+    {% for r in routines %}
+    <tr>
+      <td><a href="{{ url_for('routines.routine_detail', routine_id=r.id) }}">{{ r.title }}</a></td>
+      <td>{{ r.steps|length }}</td>
+      <td>
+        {% if r.is_hidden %}
+          <span class="badge warn">hidden by admin</span>
+        {% elif r.published %}
+          <span class="badge ok">published</span>
+        {% else %}
+          <span class="badge muted">private</span>
+        {% endif %}
+      </td>
+      <td>
+        <a href="{{ url_for('routines.routine_edit', routine_id=r.id) }}">Edit</a>
+        <a href="{{ url_for('routines.routine_delete', routine_id=r.id) }}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="empty">You have no routines yet. Create one above.</p>
+{% endif %}
+{% endblock %}
