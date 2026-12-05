@@ -8,8 +8,6 @@ from .common import check_csrf, current_user, get_csrf_token, require_login
 routines_bp = Blueprint("routines", __name__)
 
 def _owned_routine(routine_id, user):
-    # Deleted routines are gone for everyone; only the owner (or an
-    # administrator) may open the owner pages of a live one (FR-17).
     routine = (WorkoutRoutine.query
                .filter_by(id=routine_id, deleted_at=None)
                .first_or_404())
@@ -81,12 +79,9 @@ def routine_edit(routine_id):
     steps_text = _steps_text(routine)
     if request.method == "POST":
         check_csrf()
-        # Only title, description and steps come from the form; the owner
-        # and publication settings are left as they were (FR-17).
         errors = _routine_from_form(routine)
         steps_text = request.form.get("steps", "")
         if errors:
-            # Not committed: the request's session is discarded at teardown.
             for e in errors:
                 flash(e, "error")
         else:
@@ -119,7 +114,6 @@ def routine_visibility(routine_id):
     user = current_user()
     routine = _owned_routine(routine_id, user)
     if routine.owner_id != user.id:
-        # Publishing is the author's choice; admins moderate instead (FR-24).
         abort(403)
     check_csrf()
     publish = request.form.get("published") == "1"

@@ -21,10 +21,8 @@ class WorkoutRoutine(db.Model):
                          nullable=False, index=True)
     title = db.Column(db.String(MAX_TITLE), nullable=False)
     description = db.Column(db.Text, nullable=False, default="")
-    # New routines are private until the owner publishes them (FR-16).
     published = db.Column(db.Boolean, nullable=False, default=False)
     moderation = db.Column(db.String(20), nullable=False, default="visible")
-    # Soft delete keeps saves and reports pointing at a real row (FR-17).
     deleted_at = db.Column(db.DateTime, nullable=True)
 
     owner = db.relationship("User")
@@ -34,8 +32,6 @@ class WorkoutRoutine(db.Model):
 
     @classmethod
     def shared_query(cls):
-        # The only routines other members may see: published, not hidden
-        # by an administrator and not deleted (FR-18, NFR-06).
         return cls.query.filter(cls.published.is_(True),
                                 cls.moderation != "hidden",
                                 cls.deleted_at.is_(None))
@@ -50,9 +46,6 @@ class WorkoutRoutine(db.Model):
                 and self.deleted_at is None)
 
     def set_steps(self, step_lines):
-        # Each line is "Activity" or "Activity - instruction"; order is kept.
-        # Existing rows are reused by position so an edit never inserts a
-        # second row with a (routine_id, position) pair that is still taken.
         old = list(self.steps)
         new = []
         for position, line in enumerate(step_lines, start=1):
