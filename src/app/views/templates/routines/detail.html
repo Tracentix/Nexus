@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ routine.title }} - Nexus{% endblock %}
+{% block content %}
+<h1>{{ routine.title }}</h1>
+{% if routine.description %}
+  <p class="page-sub">{{ routine.description }}</p>
+{% endif %}
+
+<div class="card">
+  <h2>Steps</h2>
+  <ol>
+    {% for s in routine.steps %}
+      <li><strong>{{ s.activity }}</strong>{% if s.instruction %}: {{ s.instruction }}{% endif %}</li>
+    {% endfor %}
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Sharing</h2>
+  {% if routine.is_hidden %}
+    <p><span class="badge warn">hidden by admin</span>
+    An administrator has hidden this routine. It stays private until it is
+    restored.</p>
+  {% elif routine.published %}
+    <p><span class="badge ok">published</span>
+    Other members can find and open this routine.</p>
+    <form class="inline" method="post"
+          action="{{ url_for('routines.routine_visibility', routine_id=routine.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="published" value="0">
+      <button type="submit">Unpublish</button>
+    </form>
+  {% else %}
+    <p><span class="badge muted">private</span>
+    Only you can see this routine. Publishing makes it visible to every
+    signed-in member.</p>
+    <form class="inline" method="post"
+          action="{{ url_for('routines.routine_visibility', routine_id=routine.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="published" value="1">
+      <button type="submit">Publish</button>
+    </form>
+  {% endif %}
+</div>
+
+<p>
+  <a href="{{ url_for('routines.routine_edit', routine_id=routine.id) }}">Edit</a>
+  <a href="{{ url_for('routines.routine_delete', routine_id=routine.id) }}">Delete</a>
+  <a href="{{ url_for('routines.routines') }}">Back to my routines</a>
+</p>
+{% endblock %}
