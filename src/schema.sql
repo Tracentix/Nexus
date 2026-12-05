@@ -38,6 +38,10 @@ CREATE INDEX ix_meal_entries_user_id ON meal_entries (user_id);
 
 CREATE INDEX ix_workout_entries_user_id ON workout_entries (user_id);
 
+CREATE INDEX ix_workout_routines_discovery ON workout_routines (published, moderation, deleted_at);
+
+CREATE INDEX ix_workout_routines_owner_id ON workout_routines (owner_id);
+
 CREATE TABLE meal_entries (
 	id INTEGER NOT NULL,
 	user_id INTEGER NOT NULL,
@@ -70,6 +74,17 @@ CREATE TABLE reset_tokens (
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
 
+CREATE TABLE routine_steps (
+	id INTEGER NOT NULL,
+	routine_id INTEGER NOT NULL,
+	position INTEGER NOT NULL,
+	activity VARCHAR(120) NOT NULL,
+	instruction TEXT,
+	PRIMARY KEY (id),
+	UNIQUE (routine_id, position),
+	FOREIGN KEY(routine_id) REFERENCES workout_routines (id)
+);
+
 CREATE TABLE users (
 	id INTEGER NOT NULL,
 	email VARCHAR(254) NOT NULL,
@@ -91,4 +106,16 @@ CREATE TABLE workout_entries (
 	notes TEXT,
 	PRIMARY KEY (id),
 	FOREIGN KEY(user_id) REFERENCES users (id)
+);
+
+CREATE TABLE workout_routines (
+	id INTEGER NOT NULL,
+	owner_id INTEGER NOT NULL,
+	title VARCHAR(140) NOT NULL,
+	description TEXT NOT NULL,
+	published BOOLEAN NOT NULL,
+	moderation VARCHAR(20) NOT NULL,
+	deleted_at DATETIME,
+	PRIMARY KEY (id),
+	FOREIGN KEY(owner_id) REFERENCES users (id)
 );
