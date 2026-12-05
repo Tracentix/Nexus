@@ -29,6 +29,7 @@
       <a href="{{ url_for('goals.goals') }}">Goals</a>
       <a href="{{ url_for('goals.measurements') }}">Measurements</a>
       <a href="{{ url_for('dashboard.charts') }}">Charts</a>
+      <a href="{{ url_for('routines.routines') }}">Routines</a>
       <a href="{{ url_for('profile.show') }}">Profile</a>
       <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

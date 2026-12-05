@@ -56,7 +56,7 @@ The SRS also lists seven non-functional requirements. The main ones:
 
 The course requires the Model-View-Controller (MVC) pattern. The prototype uses Python with Flask, Jinja templates, SQLAlchemy and SQLite, organised into `models/`, `controllers/` and `views/` under `src/app/`.
 
-The domain model covers User, Profile, WorkoutEntry, MealEntry, FoodItem, FitnessGoal, BodyMeasurement, WorkoutRoutine, SavedRoutine and RoutineReport. Phase 4 implements the first seven; routines and reports come in Phase 5.
+The domain model covers User, Profile, WorkoutEntry, MealEntry, FoodItem, FitnessGoal, BodyMeasurement, WorkoutRoutine, SavedRoutine and RoutineReport. Phase 4 implements the first eight (WorkoutRoutine with its ordered RoutineStep rows); saved routines and reports come in Phase 5.
 
 ## Out of Scope
 
@@ -77,17 +77,19 @@ deployment/  Deployment configuration and setup notes
 
 ## Status
 
-Phase 4 (core functionality) is done: 15 of the 24 functional requirements run in the prototype, with 21 automated tests. Phase 5 will add routines, sharing, administration and moderation (FR-16 to FR-24), Docker packaging and the CI workflow.
+Phase 4 (core functionality) is done: 18 of the 24 functional requirements run in the prototype, with 21 automated tests. Phase 5 will add browsing, saving and reporting shared routines, administration and moderation (FR-19 to FR-24), Docker packaging and the CI workflow.
 
 Still open: the team number has not been assigned yet.
 
 ## Phase 4: core functionality implementation
 
-The Phase 4 prototype implements 15 of the 24 SRS functional requirements
+The Phase 4 prototype implements 18 of the 24 SRS functional requirements
 (the phase minimum is 10): accounts (FR-01 to FR-04), workouts (FR-05 to FR-07),
 food search and meals (FR-08 to FR-10), calorie target and goals (FR-11, FR-12),
-daily summary, progress charts and body measurements (FR-13 to FR-15).
-Routines, sharing and administration (FR-16 to FR-24) are scheduled for Phase 5.
+daily summary, progress charts and body measurements (FR-13 to FR-15), and
+creating, editing, deleting, publishing and unpublishing workout routines
+(FR-16 to FR-18). Browsing, saving and reporting shared routines and
+administration (FR-19 to FR-24) are scheduled for Phase 5.
 
 - Report with requirement traceability: [docs/Nexus_Phase4_202401133.pdf](docs/Nexus_Phase4_202401133.pdf)
 - Source code (Flask, MVC): `src/`
