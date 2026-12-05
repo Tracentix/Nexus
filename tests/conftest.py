@@ -6,10 +6,9 @@ import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
 
-from app import create_app  # noqa: E402
-from app.extensions import db  # noqa: E402
-from app.models import FoodItem  # noqa: E402
-
+from app import create_app
+from app.extensions import db
+from app.models import FoodItem
 
 class TestConfig:
     SECRET_KEY = "test"
@@ -18,7 +17,6 @@ class TestConfig:
     MAX_CALORIE_TARGET = 10000
     RESET_TOKEN_MINUTES = 30
     MAIL_DELIVERY = "console"
-
 
 @pytest.fixture()
 def app():
@@ -39,18 +37,15 @@ def app():
     yield app
     os.unlink(path)
 
-
 @pytest.fixture()
 def client(app):
     return app.test_client()
 
-
 def csrf(client, url="/login"):
-    """Fetch a page and pull the CSRF token out of its form."""
+
     html = client.get(url).data.decode()
     marker = 'name="csrf_token" value="'
     return html.split(marker)[1].split('"')[0]
-
 
 def register(client, email="user@example.com", password="password123",
              name="Test User"):
@@ -61,7 +56,6 @@ def register(client, email="user@example.com", password="password123",
         "password": password,
         "confirm": password,
     }, follow_redirects=True)
-
 
 def login(client, email="user@example.com", password="password123"):
     return client.post("/login", data={

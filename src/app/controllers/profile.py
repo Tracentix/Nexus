@@ -1,4 +1,3 @@
-"""ProfileController: profile editing (FR-04) and calorie target (FR-11)."""
 from decimal import Decimal, InvalidOperation
 
 from flask import (Blueprint, current_app, flash, redirect, render_template,
@@ -9,7 +8,6 @@ from .common import (check_csrf, current_user, get_csrf_token,
                      require_login)
 
 profile_bp = Blueprint("profile", __name__, url_prefix="/profile")
-
 
 @profile_bp.route("/", methods=["GET", "POST"])
 @require_login
@@ -46,8 +44,7 @@ def show():
             for e in errors:
                 flash(e, "error")
         else:
-            # Members can only change their own permitted fields here;
-            # role and status are never taken from the form.
+
             profile.display_name = name
             profile.preferences = preferences or None
             profile.daily_calorie_target = target

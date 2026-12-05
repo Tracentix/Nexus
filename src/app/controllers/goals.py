@@ -1,4 +1,3 @@
-"""GoalController: fitness goals (FR-12) and body measurements (FR-15)."""
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -13,13 +12,11 @@ from .common import (check_csrf, current_user, get_csrf_token, owned_or_403,
 
 goals_bp = Blueprint("goals", __name__)
 
-
 def _parse_date(raw):
     try:
         return datetime.strptime(raw, "%Y-%m-%d").date()
     except (TypeError, ValueError):
         return None
-
 
 def _parse_decimal(raw):
     if raw is None or str(raw).strip() == "":
@@ -28,9 +25,6 @@ def _parse_decimal(raw):
         return Decimal(raw)
     except InvalidOperation:
         return Decimal(-1)
-
-
-# -------------------------------------------------------------------- goals
 
 @goals_bp.route("/goals")
 @require_login
@@ -46,14 +40,12 @@ def goals():
     return render_template("goals/list.html", active=active,
                            archived=archived, csrf_token=get_csrf_token())
 
-
 def _goal_from_form(goal):
     goal.goal_type = request.form.get("goal_type", "")
     goal.description = request.form.get("description", "").strip()
     goal.target_value = _parse_decimal(request.form.get("target_value"))
     goal.target_date = _parse_date(request.form.get("target_date"))
     return goal.validate()
-
 
 @goals_bp.route("/goals/new", methods=["GET", "POST"])
 @require_login
@@ -74,7 +66,6 @@ def goal_new():
     return render_template("goals/form.html", goal=goal, types=GOAL_TYPES,
                            action="Create", csrf_token=get_csrf_token())
 
-
 @goals_bp.route("/goals/<int:goal_id>/edit", methods=["GET", "POST"])
 @require_login
 def goal_edit(goal_id):
@@ -93,11 +84,10 @@ def goal_edit(goal_id):
     return render_template("goals/form.html", goal=goal, types=GOAL_TYPES,
                            action="Save", csrf_token=get_csrf_token())
 
-
 @goals_bp.route("/goals/<int:goal_id>/status", methods=["POST"])
 @require_login
 def goal_status(goal_id):
-    """Complete or deactivate a goal; completed goals leave the active list."""
+
     user = current_user()
     goal = owned_or_403(FitnessGoal.query.filter_by(id=goal_id), user.id)
     check_csrf()
@@ -110,9 +100,6 @@ def goal_status(goal_id):
         db.session.commit()
         flash("Goal marked as %s." % new_status, "success")
     return redirect(url_for("goals.goals"))
-
-
-# ------------------------------------------------------------- measurements
 
 @goals_bp.route("/measurements", methods=["GET", "POST"])
 @require_login
@@ -143,7 +130,6 @@ def measurements():
                            kinds=MEASUREMENT_KINDS,
                            today=date.today().isoformat(),
                            csrf_token=get_csrf_token())
-
 
 @goals_bp.route("/measurements/<int:entry_id>/delete", methods=["POST"])
 @require_login

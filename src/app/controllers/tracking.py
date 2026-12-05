@@ -1,4 +1,3 @@
-"""TrackingController: workouts (FR-05..07) and meals (FR-08..10)."""
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -13,13 +12,11 @@ from .common import (check_csrf, current_user, get_csrf_token, owned_or_403,
 
 tracking_bp = Blueprint("tracking", __name__)
 
-
 def _parse_date(raw):
     try:
         return datetime.strptime(raw, "%Y-%m-%d").date()
     except (TypeError, ValueError):
         return None
-
 
 def _parse_decimal(raw):
     try:
@@ -27,17 +24,13 @@ def _parse_decimal(raw):
     except (TypeError, InvalidOperation):
         return None
 
-
-# ---------------------------------------------------------------- workouts
-
 def _workout_query(user_id):
     return WorkoutEntry.query.filter_by(user_id=user_id)
-
 
 @tracking_bp.route("/workouts")
 @require_login
 def workouts():
-    """Workout history with optional date-range and type filters (FR-07)."""
+
     user = current_user()
     query = _workout_query(user.id)
 
@@ -60,7 +53,6 @@ def workouts():
         date_from=request.args.get("from", ""), date_to=request.args.get("to", ""),
         type_filter=type_filter, csrf_token=get_csrf_token())
 
-
 def _workout_from_form(entry):
     entry.activity_type = request.form.get("activity_type", "")
     entry.duration_minutes = int(_parse_decimal(
@@ -72,7 +64,6 @@ def _workout_from_form(entry):
     entry.estimated_kcal = kcal if kcal and kcal > 0 else None
     entry.notes = request.form.get("notes", "").strip() or None
     return entry.validate()
-
 
 @tracking_bp.route("/workouts/new", methods=["GET", "POST"])
 @require_login
@@ -95,7 +86,6 @@ def workout_new():
                            today=date.today().isoformat(),
                            csrf_token=get_csrf_token())
 
-
 @tracking_bp.route("/workouts/<int:entry_id>/edit", methods=["GET", "POST"])
 @require_login
 def workout_edit(entry_id):
@@ -117,11 +107,10 @@ def workout_edit(entry_id):
                            today=date.today().isoformat(),
                            csrf_token=get_csrf_token())
 
-
 @tracking_bp.route("/workouts/<int:entry_id>/delete", methods=["GET", "POST"])
 @require_login
 def workout_delete(entry_id):
-    """Two-step delete: a confirmation page, then the POST (FR-06)."""
+
     user = current_user()
     entry = owned_or_403(_workout_query(user.id).filter_by(id=entry_id),
                          user.id)
@@ -137,9 +126,6 @@ def workout_delete(entry_id):
                                entry.started_at.strftime("%Y-%m-%d")),
                            csrf_token=get_csrf_token())
 
-
-# -------------------------------------------------------------------- meals
-
 @tracking_bp.route("/meals")
 @require_login
 def meals():
@@ -152,16 +138,14 @@ def meals():
     return render_template("meals/list.html", entries=entries, day=day,
                            total=total, csrf_token=get_csrf_token())
 
-
 @tracking_bp.route("/foods/search")
 @require_login
 def food_search():
-    """Partial-name catalogue search over active items (FR-08)."""
+
     term = request.args.get("q", "")
     results = FoodItem.search(term) if term.strip() else []
     return render_template("meals/food_results.html", results=results,
                            term=term)
-
 
 def _meal_from_form(entry):
     food = FoodItem.query.get(request.form.get("food_id", type=int) or 0)
@@ -173,7 +157,6 @@ def _meal_from_form(entry):
     if not errors:
         entry.recalculate_calories()
     return errors
-
 
 @tracking_bp.route("/meals/new", methods=["GET", "POST"])
 @require_login
@@ -198,7 +181,6 @@ def meal_new():
                            today=date.today().isoformat(),
                            csrf_token=get_csrf_token())
 
-
 @tracking_bp.route("/meals/<int:entry_id>/edit", methods=["GET", "POST"])
 @require_login
 def meal_edit(entry_id):
@@ -219,7 +201,6 @@ def meal_edit(entry_id):
                            foods=FoodItem.search(""), action="Save",
                            today=date.today().isoformat(),
                            csrf_token=get_csrf_token())
-
 
 @tracking_bp.route("/meals/<int:entry_id>/delete", methods=["GET", "POST"])
 @require_login

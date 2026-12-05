@@ -1,7 +1,3 @@
-"""AuthController: registration, sign in/out, password change and reset.
-
-Covers FR-01, FR-02 and FR-03 from the Phase 2 SRS.
-"""
 import re
 
 from flask import (Blueprint, current_app, flash, redirect, render_template,
@@ -15,7 +11,6 @@ auth_bp = Blueprint("auth", __name__)
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MIN_PASSWORD_LEN = 8
-
 
 def _valid_registration(name, email, password, confirm):
     errors = []
@@ -31,7 +26,6 @@ def _valid_registration(name, email, password, confirm):
     if password != confirm:
         errors.append("Passwords do not match.")
     return errors
-
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
@@ -55,7 +49,6 @@ def register():
             return redirect(url_for("auth.login"))
     return render_template("auth/register.html", csrf_token=get_csrf_token())
 
-
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -73,14 +66,12 @@ def login():
         flash("Invalid email or password.", "error")
     return render_template("auth/login.html", csrf_token=get_csrf_token())
 
-
 @auth_bp.route("/logout", methods=["POST"])
 def logout():
     check_csrf()
     session.clear()
     flash("Signed out.", "success")
     return redirect(url_for("auth.login"))
-
 
 @auth_bp.route("/password/change", methods=["GET", "POST"])
 @require_login
@@ -106,7 +97,6 @@ def change_password():
     return render_template("auth/change_password.html",
                            csrf_token=get_csrf_token())
 
-
 @auth_bp.route("/password/forgot", methods=["GET", "POST"])
 def forgot_password():
     if request.method == "POST":
@@ -118,19 +108,15 @@ def forgot_password():
             db.session.commit()
             link = url_for("auth.reset_password", token_id=token.id,
                            raw=raw, _external=True)
-            # MAIL_DELIVERY=console: no SMTP configured, so the link is
-            # printed to the server console. The flow stays the same once
-            # real email delivery is added.
+
             current_app.logger.info("Password reset link for user %s: %s",
                                     user.id, link)
             print("Password reset link:", link, flush=True)
-        # Same message either way so the form never reveals whether an
-        # email address is registered (FR-03).
+
         flash("If that email is registered, a reset link has been sent.",
               "success")
         return redirect(url_for("auth.login"))
     return render_template("auth/forgot.html", csrf_token=get_csrf_token())
-
 
 @auth_bp.route("/password/reset/<int:token_id>", methods=["GET", "POST"])
 def reset_password(token_id):
@@ -151,7 +137,7 @@ def reset_password(token_id):
         else:
             user = User.query.get(token.user_id)
             user.set_password(new)
-            token.mark_used()  # single-use
+            token.mark_used()
             db.session.commit()
             flash("Password reset. Sign in with your new password.",
                   "success")

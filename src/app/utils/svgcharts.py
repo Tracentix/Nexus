@@ -1,17 +1,5 @@
-"""Tiny server-side SVG bar charts.
-
-Used for the progress charts (FR-14) so the page needs no external chart
-library or network access. Values come straight from stored records.
-"""
-
-
 def bar_chart(rows, width=640, height=220, unit=""):
-    """Render a labelled bar chart.
 
-    rows: list of (label, value) pairs. Returns an SVG string, or an empty
-    string when there is nothing to plot (the template shows the empty
-    state instead).
-    """
     rows = [(label, float(value)) for label, value in rows]
     if not rows or not any(value for _, value in rows):
         return ""
@@ -31,7 +19,7 @@ def bar_chart(rows, width=640, height=220, unit=""):
         '<text x="4" y="%d" font-size="10">%g%s</text>'
         % (pad_t + 4, top, unit),
     ]
-    # Label only some days when the period is long, so text stays readable.
+
     step = max(1, n // 8)
     for i, (label, value) in enumerate(rows):
         bar_h = plot_h * value / top if top else 0

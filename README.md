@@ -20,6 +20,7 @@ Team number: not assigned yet
 ## Documents
 
 - [Phase 2 SRS](docs/Nexus_SRS_Phase2_202401133.pdf): version 0.1 draft, submitted 29 October 2026
+- [Phase 4 report](docs/Nexus_Phase4_202401133.pdf): requirement traceability for the prototype
 
 ## Users
 
@@ -53,9 +54,9 @@ The SRS also lists seven non-functional requirements. The main ones:
 
 ## Architecture
 
-The course requires the Model-View-Controller (MVC) pattern. We haven't picked the framework or database yet. We'll choose them from the instructor's approved technology list before Phase 3.
+The course requires the Model-View-Controller (MVC) pattern. The prototype uses Python with Flask, Jinja templates, SQLAlchemy and SQLite, organised into `models/`, `controllers/` and `views/` under `src/app/`.
 
-The domain model covers User, Profile, WorkoutEntry, MealEntry, FoodItem, FitnessGoal, BodyMeasurement, WorkoutRoutine, SavedRoutine and RoutineReport.
+The domain model covers User, Profile, WorkoutEntry, MealEntry, FoodItem, FitnessGoal, BodyMeasurement, WorkoutRoutine, SavedRoutine and RoutineReport. Phase 4 implements the first seven; routines and reports come in Phase 5.
 
 ## Out of Scope
 
@@ -76,14 +77,9 @@ deployment/  Deployment configuration and setup notes
 
 ## Status
 
-We're in Phase 2 (Software Requirements Specification). There's no application code yet.
+Phase 4 (core functionality) is done: 15 of the 24 functional requirements run in the prototype, with 21 automated tests. Phase 5 will add routines, sharing, administration and moderation (FR-16 to FR-24), Docker packaging and the CI workflow.
 
-Before Phase 3, we still need to:
-
-- confirm the team number with the course staff
-- choose the frontend, backend and database
-- check whether we can send password-reset emails
-- decide on deployment, starter food data and the scope of account deletion
+Still open: the team number has not been assigned yet.
 
 ## Phase 4: core functionality implementation
 
@@ -93,7 +89,7 @@ food search and meals (FR-08 to FR-10), calorie target and goals (FR-11, FR-12),
 daily summary, progress charts and body measurements (FR-13 to FR-15).
 Routines, sharing and administration (FR-16 to FR-24) are scheduled for Phase 5.
 
-- Report with requirement traceability: [docs/CSAI203_Phase4_TeamXX_202401133.pdf](docs/CSAI203_Phase4_TeamXX_202401133.pdf)
+- Report with requirement traceability: [docs/Nexus_Phase4_202401133.pdf](docs/Nexus_Phase4_202401133.pdf)
 - Source code (Flask, MVC): `src/`
 - Database schema and seed data: `src/schema.sql`, `src/seed.py`
 - Automated tests: `tests/`

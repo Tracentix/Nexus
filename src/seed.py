@@ -1,22 +1,9 @@
-"""Seed the database with starter catalogue data and a demo account.
-
-Run once after creating the tables:
-
-    flask --app run.py shell   # then: from app.extensions import db; db.create_all()
-
-or simply:
-
-    python seed.py
-
-The food items are starter data so members can log meals right away
-(FR-08/09). Administrators manage the catalogue from Phase 5 onward.
-"""
 from app import create_app
 from app.extensions import db
 from app.models import FoodItem, Profile, User
 
 FOODS = [
-    # name, serving unit, kcal per unit
+
     ("White rice, cooked", "cup (158g)", 205),
     ("Brown rice, cooked", "cup (195g)", 216),
     ("Baladi bread", "loaf (60g)", 160),
@@ -50,7 +37,6 @@ FOODS = [
 DEMO_EMAIL = "demo@nexus.local"
 DEMO_PASSWORD = "demo1234"
 
-
 def seed():
     app = create_app()
     with app.app_context():
@@ -75,7 +61,6 @@ def seed():
         db.session.commit()
         print("Seeded %d new food items. Demo account: %s / %s"
               % (added, DEMO_EMAIL, DEMO_PASSWORD))
-
 
 if __name__ == "__main__":
     seed()
